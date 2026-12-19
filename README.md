@@ -255,7 +255,7 @@ Host 行 / Client 半端分别是 `index.js` 与 `client.js`，由 `package.json
 
 ### 兼容性
 
-- 支持 DSH `>=0.2.1-rc.2 <0.3.0`，并正式声明 **0.2.2-rc.1**（`engines.dsh` 同时覆盖 0.2.1 与 0.2.2 两条预发布线；DSH 0.2.2 要求 Node.js ≥ 24.9）。
+- 支持 DSH `>=0.2.1-rc.2 <0.4.0 || >=0.2.2-rc.1 <0.4.0`（同时覆盖 0.2.x 与 0.3.x，含 **0.3.0-rc.3**；DSH 0.2.2 要求 Node.js ≥ 24.9）。0.3.0-rc.3 下静态复核宿主/客户端接口未发现必须改代码的兼容问题；已在 DSH 0.3.0-rc.3 隔离 profile 实机验证通过（2026-12-19：`/cmd echo …` 实际执行、输出渲染为终端卡片并投递给模型，无控制台错误）。
 - dsh 0.2.2 起输入框（docked composer）带 `will-change: transform`，成为 `position: fixed` 后代的包含块。交互终端模态因此用 `createPortal` 渲染到 `document.body`（插槽里只保留隐藏锚点做会话区域定位）；在 0.2.1 及更早版本上行为不变。
 
 ### 从 Git 仓库安装 / 发布（可复用）

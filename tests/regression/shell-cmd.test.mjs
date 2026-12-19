@@ -846,8 +846,8 @@ describe('client.js · 源码锁定（非行为验证）', () => {
     assert.match(CLIENT_SOURCE, /readOnly: busy \|\| sent/u)
   })
 
-  it('R31 package.json：版本 0.3.19 且声明 commandUi 客户端依赖', () => {
-    assert.equal(PACKAGE_JSON.version, '0.3.19')
+  it('R31 package.json：版本 0.3.20 且声明 commandUi 客户端依赖', () => {
+    assert.equal(PACKAGE_JSON.version, '0.3.20')
     const inject = PACKAGE_JSON?.dsh?.client?.inject
     assert.equal(Array.isArray(inject), true)
     assert.ok(inject.includes('@deepseek-ai/dsh-client-ui-commands'), '必须声明 @deepseek-ai/dsh-client-ui-commands')
@@ -945,6 +945,14 @@ describe('Host 源码锁定（非行为验证）', () => {
     assert.match(CLIENT_SOURCE, /host\.closest\(SESSION_ANCHOR_SELECTOR\)/u)
     // 引擎范围必须正式声明 0.2.2 预发布线（plain semver 不自动包含 rc）。
     assert.match(PACKAGE_JSON.engines.dsh, />=0\.2\.2-rc\.1/u)
+  })
+
+  it('R50 dsh 0.3.0-rc.3：engines.dsh 放宽到 0.3.x 且保留原下界', () => {
+    // 0.3.0 起兼容性检查使用 includePrerelease:true；上界放到 <0.4.0 同时覆盖
+    // 0.3.0 各 rc 与 0.3.0 正式版，避免正式版被 <0.3.0 拒绝。
+    assert.match(PACKAGE_JSON.engines.dsh, />=0\.2\.1-rc\.2 <0\.4\.0/u)
+    assert.match(PACKAGE_JSON.engines.dsh, />=0\.2\.2-rc\.1 <0\.4\.0/u)
+    assert.doesNotMatch(PACKAGE_JSON.engines.dsh, /<0\.3\.0/u)
   })
 })
 

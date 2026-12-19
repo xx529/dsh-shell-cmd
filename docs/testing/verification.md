@@ -687,3 +687,25 @@ npm run verify   # 应把新文件一并纳入 "tests/**/*.test.mjs"
 
 - `npm run check && npm test`：**174/174 全绿**。
 - 真机：重启 DSH 后发一条 `/cmd ls` 或交互终端 Ctrl+Enter，预期卡片与 command 卡片同宽（铺满会话正文列），气泡背景仍透明。
+
+## 16. 放宽 engines 适配 DSH 0.3.0-rc.3（0.3.20，2026-12-19）
+
+### 16.1 改动
+
+- `package.json`：`version` 0.3.19 → **0.3.20**；`engines.dsh` 两条分支上界由 `<0.3.0` 放宽为 `<0.4.0`（保留 `>=0.2.1-rc.2` 与 `>=0.2.2-rc.1` 原下界），明确覆盖 0.3.0 预发布与 0.3.0 正式版。
+- `README.md`：兼容性段落同步新范围与 0.3.0-rc.3 说明。
+- `tests/regression/shell-cmd.test.mjs`：R31 版本同步 0.3.20；新增 R50 锁定 `engines.dsh` 两条 `<0.4.0` 范围且不再含 `<0.3.0`。
+- 未改运行时代码（`index.js` / `client.js` / `terminal.js`）；未安装到 desktop profile，未改 `~/.dsh`。
+
+### 16.2 rc3 兼容确认（静态）
+
+- **门禁实现**：`@deepseek-ai/dsh-app-boot@0.3.0-rc.3` 的 `lib/index.js:1423-1442` 对有 `engines.dsh` 的插件只检查该范围，使用 `semver.satisfies(runtime, range, { includePrerelease: true })`。按同款规则复算：旧范围在 `0.3.0-rc.3` 上放行、在 `0.3.0` 正式版拒绝；新范围在 `0.3.0-rc.3` 与 `0.3.0` 上均放行。
+- **升级指南**：0.3.0-rc.3 包内 `docs/upgrade-guide` 最新条目为 `v0.3.0-rc.2`，rc3 无新增插件接口破坏项。
+- **接口核对（rc3 包源码）**：Host 使用的 `commands.register`（含 `recordInput`）、`shell.resolve/execute`、`workingDirectory.ensure`、`sessionTitle.get/rename`、`connection.fetch.register`、`agent.followup`、`session.append/snapshotEvents` 均存在；Client 使用的 `conversation.chat.commandview`、`conversation.composer.dock`、`conversation.user.text.node`、`conversation.input.overlay` 插槽、`uiConversation.userText.register`（`UserTextRule`/`UserTextNode` 结构）、`commandUi.decorate`、`locale.register/bind`、主题令牌及 `data-message-bubble`/`data-conversation-content` DOM 锚点均存在。未发现除 engines 外必须改代码的兼容问题。
+- **本地测试**：`npm run verify` → **176/176 全绿**（check + test）。
+
+### 16.3 隔离 profile 实机验证（2026-12-19）
+
+- 统一隔离验证（task_mxugp2okc95c96，报告 `/Users/lzx/Documents/research/2026-12-19-DSH-0.3.0-rc3-8插件隔离验证/report.md`）在临时 Node v24.22.3 + 临时 `@deepseek-ai/dsh@0.3.0-rc.3` 的最小 web profile 中安装本仓库 0.3.20（无 `compatibility.json` 豁免）；版本门禁、`--dump-config` 组合加载及安装产物哈希核对均通过。
+- 浏览器实测：斜杠菜单包含 `cmd`；输入 `/cmd echo DSH_SHELL_SMOKE_OK_…` 后出现「终端命令 $ echo … / 完成 / 输出」终端卡片，模型收到带 `[[dsh-shell-cmd:message]]` 的提示并回复，无控制台错误。第 2 轮回归再次以 `/cmd echo ROUND2_SHELL_OK_…` 复验通过（`assets/ui-shellcmd.json`、`verify7-shellcmd.png`、`assets/round2/ui-regression.json`）。
+- 结论：**已在 DSH 0.3.0-rc3 隔离 profile 实机验证通过（2026-12-19）**；未安装到当前 desktop profile，未改动现有 DSH 安装与 `~/.dsh`。
